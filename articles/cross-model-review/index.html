@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="杨青峰" />
+    <title>两个模型互审：合并前必须有第二意见 · 杨青峰</title>
+    <meta name="description" content="AI 写代码越快，人越审不过来。我的做法是让另一个模型来审，但评审报告本身也是一份「自述」——照单全收，等于把另一个模型的幻觉写进代码。这篇讲我在合并前加的这道「第二意见」：评审方怎么选、提示词怎么写、拿到结论后怎么逐条验证，以及几个真实踩过的坑。">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta property="og:title" content="两个模型互审：合并前必须有第二意见 · 杨青峰">
+    <meta property="og:description" content="AI 写代码越快，人越审不过来。我的做法是让另一个模型来审，但评审报告本身也是一份「自述」——照单全收，等于把另一个模型的幻觉写进代码。这篇讲我在合并前加的这道「第二意见」：评审方怎么选、提示词怎么写、拿到结论后怎么逐条验证，以及几个真实踩过的坑。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://songth1ef.com/articles/cross-model-review/">
+    <meta property="og:image" content="https://songth1ef.com/images/avatar-thumb.jpeg">
+    <link rel="canonical" href="https://songth1ef.com/articles/cross-model-review/">
+    <link rel="alternate" hreflang="zh-CN" href="https://songth1ef.com/articles/cross-model-review/">
+    <link rel="alternate" hreflang="zh-HK" href="https://songth1ef.com/hk/articles/cross-model-review/">
+    <link rel="alternate" hreflang="en" href="https://songth1ef.com/en/articles/cross-model-review/">
+    <link rel="alternate" hreflang="x-default" href="https://songth1ef.com/articles/cross-model-review/">
+    <script id="page-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"两个模型互审：合并前必须有第二意见","description":"AI 写代码越快，人越审不过来。我的做法是让另一个模型来审，但评审报告本身也是一份「自述」——照单全收，等于把另一个模型的幻觉写进代码。这篇讲我在合并前加的这道「第二意见」：评审方怎么选、提示词怎么写、拿到结论后怎么逐条验证，以及几个真实踩过的坑。","image":["https://songth1ef.com/images/avatar-thumb.jpeg"],"datePublished":"2026-10-16T00:00:00+08:00","author":{"@type":"Person","name":"杨青峰","alternateName":"歌贼王","url":"https://songth1ef.com/","sameAs":["https://ownmem.ai","https://x.com/soullucklyman","https://x.com/ownmem_ai","https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS","https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b","https://github.com/songth1ef","https://space.bilibili.com/299377734","https://www.conf1g.com","https://www.udes1gn.com"]},"mainEntityOfPage":"https://songth1ef.com/articles/cross-model-review/","inLanguage":"zh-CN","keywords":["AI Agent","Code Review","Harness Engineering","方法论"]}</script>
+    <link rel="stylesheet" href="/assets/ArticleDetailView-CDDERoYU.css">
+    <script type="module" crossorigin src="/assets/index-FTEowJs6.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/markdown-B1ss7Bvu.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-D_ey_NaS.css">
+  </head>
+  <body>
+    <div id="app"><!--[--><div class="light-field" aria-hidden="true" data-v-16bfe991><i class="blob blob--1" data-v-16bfe991></i><i class="blob blob--2" data-v-16bfe991></i><i class="blob blob--3" data-v-16bfe991></i><i class="blob blob--4" data-v-16bfe991></i><div class="sweep" data-v-16bfe991></div></div><div class="rainbow-backdrop" style="opacity:0;" aria-hidden="true" data-v-8f980eed><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" data-v-8f980eed><g class="rainbow rainbow--big" data-v-8f980eed><!--[--><path d="M 0 972 A 720 720 0 0 1 1440 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 22 972 A 698 698 0 0 1 1418 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 44 972 A 676 676 0 0 1 1396 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 66 972 A 654 654 0 0 1 1374 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 88 972 A 632 632 0 0 1 1352 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 110 972 A 610 610 0 0 1 1330 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 132 972 A 588 588 0 0 1 1308 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g><g class="rainbow rainbow--small" data-v-8f980eed><!--[--><path d="M 290 972 A 430 430 0 0 1 1150 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 308 972 A 412 412 0 0 1 1132 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 326 972 A 394 394 0 0 1 1114 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 344 972 A 376 376 0 0 1 1096 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 362 972 A 358 358 0 0 1 1078 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 380 972 A 340 340 0 0 1 1060 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 398 972 A 322 322 0 0 1 1042 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g></svg></div><header class="site-header" data-v-6ca84f4f><div class="container site-header__inner" data-v-6ca84f4f><a href="/" class="brand" data-v-6ca84f4f>杨青峰</a><nav class="nav" data-v-6ca84f4f><!--[--><a href="/" class="nav__link" data-v-6ca84f4f>首页</a><a href="/articles/" class="nav__link" data-v-6ca84f4f>文章</a><!--]--><button class="icon-toggle" aria-label="主题：自动" title="主题：自动" data-v-6ca84f4f>◐</button><div class="lang" data-v-6ca84f4f data-v-5ac7428c><button class="lang__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="select language" data-v-5ac7428c><span data-v-5ac7428c>简</span><svg class="lang__caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" data-v-5ac7428c><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-v-5ac7428c></path></svg></button><!----></div></nav></div></header><main class="page"><article class="container prose-wrap" data-v-c67f331b><a href="/articles/" class="back" data-v-c67f331b>← 返回文章列表</a><header class="article-head" data-v-c67f331b><h1 class="article-title" data-v-c67f331b>两个模型互审：合并前必须有第二意见</h1><div class="article-meta" data-v-c67f331b><time datetime="2026-10-16" data-v-c67f331b>2026-10-16</time><span class="dot" data-v-c67f331b>·</span><span data-v-c67f331b>5 分钟阅读</span><!--[--><span class="meta-tag" data-v-c67f331b>AI Agent</span><span class="meta-tag" data-v-c67f331b>Code Review</span><span class="meta-tag" data-v-c67f331b>Harness Engineering</span><span class="meta-tag" data-v-c67f331b>方法论</span><!--]--></div></header><div class="prose" data-v-c67f331b><p>AI 写代码越来越快，人的 review 带宽却是一个常数。一天下来，十几个提交、几个 PR，我不可能每一行都看。</p>
+<p>我现在的规则是：<strong>合并前必须有第二意见</strong>——由另一个模型，或者至少是一个独立的新会话，把改动审一遍。这条规则已经写进了我提 PR 前的检查流程里，不靠记得。</p>
+<p>但这件事比「让另一个 AI 看看」复杂。下面是我踩出来的做法。</p>
+<h2 id="%E4%B8%80%E3%80%81%E8%AF%84%E5%AE%A1%E4%BC%9A%E4%BB%A5%E4%B8%A4%E7%A7%8D%E6%96%B9%E5%BC%8F%E5%A4%B1%E6%95%88" tabindex="-1"><a class="header-anchor" href="#%E4%B8%80%E3%80%81%E8%AF%84%E5%AE%A1%E4%BC%9A%E4%BB%A5%E4%B8%A4%E7%A7%8D%E6%96%B9%E5%BC%8F%E5%A4%B1%E6%95%88"><span>一、评审会以两种方式失效</span></a></h2>
+<table>
+<thead>
+<tr>
+<th>失效</th>
+<th>表现</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>假阳性（幻觉）</td>
+<td>报了一个不存在的问题</td>
+<td>浪费一轮；更糟的是把正确的代码「修」坏</td>
+</tr>
+<tr>
+<td>假阴性（漏报）</td>
+<td>真问题没报出来</td>
+<td>缺陷直接进主干</td>
+</tr>
+</tbody>
+</table>
+<p>直觉只会防前者，因为它显眼。但后者更贵。我遇到过一次整页崩溃上线：类型检查、单元测试、构建三道门禁全绿，没有一道检查文案有没有对应的译文。</p>
+<p><strong>所以协议要两头都堵。</strong> 只防幻觉，等于只防了便宜的那一半。</p>
+<h2 id="%E4%BA%8C%E3%80%81%E8%AF%84%E5%AE%A1%E6%96%B9%E9%80%89%E8%B0%81%EF%BC%9A%E5%8F%82%E4%B8%8E%E4%B8%8D%E7%AD%89%E4%BA%8E%E8%AF%84%E5%AE%A1" tabindex="-1"><a class="header-anchor" href="#%E4%BA%8C%E3%80%81%E8%AF%84%E5%AE%A1%E6%96%B9%E9%80%89%E8%B0%81%EF%BC%9A%E5%8F%82%E4%B8%8E%E4%B8%8D%E7%AD%89%E4%BA%8E%E8%AF%84%E5%AE%A1"><span>二、评审方选谁：参与不等于评审</span></a></h2>
+<table>
+<thead>
+<tr>
+<th>组合</th>
+<th>独立性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跨模型交叉：A 写 B 审，B 写 A 审</td>
+<td>强，两套先验</td>
+</tr>
+<tr>
+<td>同模型新会话</td>
+<td>弱，会一起漏同一类问题</td>
+</tr>
+<tr>
+<td>同会话自评</td>
+<td>无，不算评审</td>
+</tr>
+</tbody>
+</table>
+<p>只有一个模型可用时，退到同模型新会话，但<strong>绝不喂实现时的上下文</strong>，只给 diff 和要检查的清单。喂了上下文，它会顺着实现者的思路复述一遍。</p>
+<p>有一条看起来是废话、实际栽过的规则：<strong>本轮的执行方不能当本轮的评审方。</strong> 有一批任务，另一个模型全程在当执行方写代码，收活时「这批有它参与」被顺手读成了「独立评审跑过了」。写代码的模型对自己的实现有立场，它复查自己就是自评。</p>
+<p>独立性来自两套先验，不来自换个进程、换个会话、换个提示词。</p>
+<h2 id="%E4%B8%89%E3%80%81%E4%B8%8D%E6%98%AF%E6%AF%8F%E4%B8%AA%E6%94%B9%E5%8A%A8%E9%83%BD%E8%A6%81%E5%AE%A1" tabindex="-1"><a class="header-anchor" href="#%E4%B8%89%E3%80%81%E4%B8%8D%E6%98%AF%E6%AF%8F%E4%B8%AA%E6%94%B9%E5%8A%A8%E9%83%BD%E8%A6%81%E5%AE%A1"><span>三、不是每个改动都要审</span></a></h2>
+<p>全量评审在数学上就是失效的：AI 产出的速度在涨，人的验证带宽不涨。预算要投向失败不可逆的那一小部分。我的触发条件是满足任意一条：</p>
+<ul>
+<li>改动文件多或行数多；</li>
+<li>碰了钱、权限、数据完整性，或者对外不可撤回的动作；</li>
+<li>改了公共契约：对外路由、共享组件、类型定义、文案目录；</li>
+<li>跨两个以上模块。</li>
+</ul>
+<p>小改动直接走正常门禁。</p>
+<h2 id="%E5%9B%9B%E3%80%81%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%80%8E%E4%B9%88%E5%86%99%EF%BC%9A%E7%BB%99%E8%A1%A5%E9%9B%86%EF%BC%8C%E4%B8%8D%E8%A6%81%E9%97%AE%E3%80%8C%E6%9C%89%E6%B2%A1%E6%9C%89%E9%97%AE%E9%A2%98%E3%80%8D" tabindex="-1"><a class="header-anchor" href="#%E5%9B%9B%E3%80%81%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%80%8E%E4%B9%88%E5%86%99%EF%BC%9A%E7%BB%99%E8%A1%A5%E9%9B%86%EF%BC%8C%E4%B8%8D%E8%A6%81%E9%97%AE%E3%80%8C%E6%9C%89%E6%B2%A1%E6%9C%89%E9%97%AE%E9%A2%98%E3%80%8D"><span>四、提示词怎么写：给补集，不要问「有没有问题」</span></a></h2>
+<p>开放式地问「这段代码有没有问题」，会得到一堆风格意见。有用的提示词有五个部分：</p>
+<ol>
+<li><strong>范围。</strong> 哪些文件在范围内、哪些不在；明确写「只评审，不许改任何文件」——评审模型有写工具，不说它就会用。</li>
+<li><strong>改动想做什么。</strong> 写意图，不复述 diff。它能读 diff，读不到你的思路。</li>
+<li><strong>必须验证的硬规则。</strong> 项目里的不变量，比如「某类数据只能从后端来，前端不许写死」。这是第二个模型最能发挥价值的地方。</li>
+<li><strong>我刻意没做的事，以及原因。</strong> 请它攻击这些决定。评审者默认夸已有的东西，不会主动质疑缺失的东西。</li>
+<li><strong>具体问题。</strong> 编号，每条都能用「文件:行号」回答。</li>
+</ol>
+<p>再加两条：</p>
+<ul>
+<li><strong>主门禁已经跑过的，告诉它不用再查。</strong> 让它只看门禁抓不到的东西：用户可见文案的全语种覆盖、跨刷新的状态保持、并发下的一致性。</li>
+<li><strong>结尾强制一问：「你没检查哪些方面？哪些地方你看了但没把握？」</strong> 这一问专治假阴性。它的回答就是下一轮的工作项，往往比它报出来的问题更值钱。</li>
+</ul>
+<p>一个工具层面的坑：命令行工具自带的 review 子命令通常只审未提交的改动。如果这批改动已经全部提交，工作树是干净的，它会回答「没有可评审的变更」并且正常退出——<strong>又一种看起来像成功的失败。</strong> 我改成普通的一次性执行，在提示词里把比较范围写死，比如 <code>origin/main...HEAD</code>。</p>
+<h2 id="%E4%BA%94%E3%80%81%E6%8B%BF%E5%88%B0%E7%BB%93%E8%AE%BA%E5%90%8E%EF%BC%9A%E9%80%90%E6%9D%A1%E9%AA%8C%E8%AF%81%EF%BC%8C%E4%B8%8D%E8%AF%BB%E8%AE%BA%E8%AF%81" tabindex="-1"><a class="header-anchor" href="#%E4%BA%94%E3%80%81%E6%8B%BF%E5%88%B0%E7%BB%93%E8%AE%BA%E5%90%8E%EF%BC%9A%E9%80%90%E6%9D%A1%E9%AA%8C%E8%AF%81%EF%BC%8C%E4%B8%8D%E8%AF%BB%E8%AE%BA%E8%AF%81"><span>五、拿到结论后：逐条验证，不读论证</span></a></h2>
+<p>评审报告也是自述。我的处理方式：</p>
+<p><strong>不读它的论证，直接读它指的代码。</strong> 它说「某文件某行有某问题」，我就打开那几行自己判断。读论证会被它的叙述带着走——一段自洽的错误推理，读起来比一段正确但枯燥的事实更有说服力。这正是幻觉传染的路径。</p>
+<p><strong>硬判据：能不能写成一条会失败的测试。</strong> 能写成红测的，是真问题，写下来它还顺便成了回归护栏；写不成红测的，多半是幻觉，或者只是风格意见。</p>
+<p><strong>每条三态裁定：</strong></p>
+<table>
+<thead>
+<tr>
+<th>裁定</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>确认</td>
+<td>有复现步骤或红测，进待办</td>
+</tr>
+<tr>
+<td>驳回</td>
+<td>必须附反证：代码行、测试输出、契约原文。「我觉得不对」不算</td>
+</tr>
+<tr>
+<td>存疑</td>
+<td>进待办，不当场改。存疑的东西改下去就是在赌</td>
+</tr>
+</tbody>
+</table>
+<p><strong>驳回要留痕。</strong> 不留痕，下一轮评审会报同一条，你会以为是新发现，再验一遍。</p>
+<p><strong>确认的问题不在当轮顺手改。</strong> 它们是新的工作项，走正常的流程。在收尾时顺手改，等于绕过了所有门禁。</p>
+<h2 id="%E5%85%AD%E3%80%81%E4%B8%A4%E4%B8%AA%E7%BA%A2%E6%97%97" tabindex="-1"><a class="header-anchor" href="#%E5%85%AD%E3%80%81%E4%B8%A4%E4%B8%AA%E7%BA%A2%E6%97%97"><span>六、两个红旗</span></a></h2>
+<ul>
+<li>「评审说没问题，那就过了」——评审报告也是自述。</li>
+<li>「它报了三条，我都改了」——改之前逐条验了吗？改错的代价比不改高。</li>
+</ul>
+<h2 id="%E6%94%B6%E6%9D%9F" tabindex="-1"><a class="header-anchor" href="#%E6%94%B6%E6%9D%9F"><span>收束</span></a></h2>
+<p>第二意见的价值，不在于另一个模型更聪明，而在于它<strong>带着另一套先验</strong>。</p>
+<p>用好它要三件事：<strong>选一个真正独立的评审方；给它补集而不是开放问题；拿到结论后读代码而不是读论证。</strong> 合并按钮仍然在人手里——第二意见是帮人把有限的注意力放到对的地方。</p>
+</div><footer class="article-after" data-v-c67f331b><!----><section class="related" data-v-c67f331b><h2 class="related__title" data-v-c67f331b>延伸阅读</h2><!--[--><a href="/articles/orchestrating-parallel-agents/" class="related__item" data-v-c67f331b>多 agent 并行开发：一套编排纪律</a><a href="/articles/ai-night-shift/" class="related__item" data-v-c67f331b>让 AI 上夜班：定时任务、汇报口径和几条规矩</a><a href="/articles/ai-agent-tool-design-principles/" class="related__item" data-v-c67f331b>AI Agent 工具翻车 9 次之后：我总结的 11 条设计原则</a><!--]--></section></footer></article></main><footer class="site-footer" data-v-ed3d90c2><div class="container site-footer__inner" data-v-ed3d90c2><div class="site-footer__main" data-v-ed3d90c2><span class="muted" data-v-ed3d90c2>© 2026 杨青峰</span><span class="muted" data-v-ed3d90c2>部署节点 境外 · GitHub Pages</span></div><div class="site-footer__links" data-v-ed3d90c2><!--[--><a href="https://ownmem.ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="ownmem.ai" title="ownmem.ai" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/soullucklyman" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X（@soullucklyman）" title="X（@soullucklyman）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/ownmem_ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X（@ownmem_ai）" title="X（@ownmem_ai）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="抖音（歌贼王）" title="抖音（歌贼王）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="小红书（歌贼王）" title="小红书（歌贼王）" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://github.com/songth1ef" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="GitHub" title="GitHub" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://space.bilibili.com/299377734" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="哔哩哔哩" title="哔哩哔哩" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.conf1g.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="conf1g.com" title="conf1g.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.udes1gn.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="udes1gn.com" title="udes1gn.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><!--]--></div><div class="site-footer__compliance" data-v-ed3d90c2><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤ICP备2022075244号</a><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030602006933" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤公网安备 44030602006933号</a></div></div></footer><!--]--></div>
+  </body>
+</html>

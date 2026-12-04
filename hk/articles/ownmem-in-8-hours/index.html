@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="杨青峰" />
+    <title>8 小時，從選域名到上線：用幾個 AI agent 做了一個出海產品 ownmem · 杨青峰</title>
+    <meta name="description" content="從選域名、設計 logo，到落地頁、Chat 網頁 agent、文檔站、在線 MCP、零知識加密和 Creem 收款，ownmem.ai 用了大約 8 小時上線。代碼幾乎都是幾個 AI agent 並行寫的，我給它們定的核心規則只有一句：能用開源的就別手搓。這篇記錄完整過程、架構選擇和踩過的坑。">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta property="og:title" content="8 小時，從選域名到上線：用幾個 AI agent 做了一個出海產品 ownmem · 杨青峰">
+    <meta property="og:description" content="從選域名、設計 logo，到落地頁、Chat 網頁 agent、文檔站、在線 MCP、零知識加密和 Creem 收款，ownmem.ai 用了大約 8 小時上線。代碼幾乎都是幾個 AI agent 並行寫的，我給它們定的核心規則只有一句：能用開源的就別手搓。這篇記錄完整過程、架構選擇和踩過的坑。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://songth1ef.com/hk/articles/ownmem-in-8-hours/">
+    <meta property="og:image" content="https://songth1ef.com/images/avatar-thumb.jpeg">
+    <link rel="canonical" href="https://songth1ef.com/hk/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="zh-CN" href="https://songth1ef.com/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="zh-HK" href="https://songth1ef.com/hk/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="en" href="https://songth1ef.com/en/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="x-default" href="https://songth1ef.com/articles/ownmem-in-8-hours/">
+    <script id="page-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"8 小時，從選域名到上線：用幾個 AI agent 做了一個出海產品 ownmem","description":"從選域名、設計 logo，到落地頁、Chat 網頁 agent、文檔站、在線 MCP、零知識加密和 Creem 收款，ownmem.ai 用了大約 8 小時上線。代碼幾乎都是幾個 AI agent 並行寫的，我給它們定的核心規則只有一句：能用開源的就別手搓。這篇記錄完整過程、架構選擇和踩過的坑。","image":["https://songth1ef.com/images/avatar-thumb.jpeg"],"datePublished":"2026-11-28T00:00:00+08:00","author":{"@type":"Person","name":"杨青峰","alternateName":"歌贼王","url":"https://songth1ef.com/","sameAs":["https://ownmem.ai","https://x.com/soullucklyman","https://x.com/ownmem_ai","https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS","https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b","https://github.com/songth1ef","https://space.bilibili.com/299377734","https://www.conf1g.com","https://www.udes1gn.com"]},"mainEntityOfPage":"https://songth1ef.com/hk/articles/ownmem-in-8-hours/","inLanguage":"zh-HK","keywords":["獨立開發","AI Agent","出海","產品"]}</script>
+    <link rel="stylesheet" href="/assets/ArticleDetailView-CDDERoYU.css">
+    <script type="module" crossorigin src="/assets/index-FTEowJs6.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/markdown-B1ss7Bvu.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-D_ey_NaS.css">
+  </head>
+  <body>
+    <div id="app"><!--[--><div class="light-field" aria-hidden="true" data-v-16bfe991><i class="blob blob--1" data-v-16bfe991></i><i class="blob blob--2" data-v-16bfe991></i><i class="blob blob--3" data-v-16bfe991></i><i class="blob blob--4" data-v-16bfe991></i><div class="sweep" data-v-16bfe991></div></div><div class="rainbow-backdrop" style="opacity:0;" aria-hidden="true" data-v-8f980eed><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" data-v-8f980eed><g class="rainbow rainbow--big" data-v-8f980eed><!--[--><path d="M 0 972 A 720 720 0 0 1 1440 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 22 972 A 698 698 0 0 1 1418 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 44 972 A 676 676 0 0 1 1396 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 66 972 A 654 654 0 0 1 1374 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 88 972 A 632 632 0 0 1 1352 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 110 972 A 610 610 0 0 1 1330 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 132 972 A 588 588 0 0 1 1308 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g><g class="rainbow rainbow--small" data-v-8f980eed><!--[--><path d="M 290 972 A 430 430 0 0 1 1150 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 308 972 A 412 412 0 0 1 1132 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 326 972 A 394 394 0 0 1 1114 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 344 972 A 376 376 0 0 1 1096 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 362 972 A 358 358 0 0 1 1078 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 380 972 A 340 340 0 0 1 1060 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 398 972 A 322 322 0 0 1 1042 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g></svg></div><header class="site-header" data-v-6ca84f4f><div class="container site-header__inner" data-v-6ca84f4f><a href="/hk/" class="brand" data-v-6ca84f4f>杨青峰</a><nav class="nav" data-v-6ca84f4f><!--[--><a href="/hk/" class="nav__link" data-v-6ca84f4f>首頁</a><a href="/hk/articles/" class="nav__link" data-v-6ca84f4f>文章</a><!--]--><button class="icon-toggle" aria-label="主題：自動" title="主題：自動" data-v-6ca84f4f>◐</button><div class="lang" data-v-6ca84f4f data-v-5ac7428c><button class="lang__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="select language" data-v-5ac7428c><span data-v-5ac7428c>繁</span><svg class="lang__caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" data-v-5ac7428c><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-v-5ac7428c></path></svg></button><!----></div></nav></div></header><main class="page"><article class="container prose-wrap" data-v-c67f331b><a href="/hk/articles/" class="back" data-v-c67f331b>← 返回文章列表</a><header class="article-head" data-v-c67f331b><h1 class="article-title" data-v-c67f331b>8 小時，從選域名到上線：用幾個 AI agent 做了一個出海產品 ownmem</h1><div class="article-meta" data-v-c67f331b><time datetime="2026-11-28" data-v-c67f331b>2026-11-28</time><span class="dot" data-v-c67f331b>·</span><span data-v-c67f331b>7 分鐘閲讀</span><!--[--><span class="meta-tag" data-v-c67f331b>獨立開發</span><span class="meta-tag" data-v-c67f331b>AI Agent</span><span class="meta-tag" data-v-c67f331b>出海</span><span class="meta-tag" data-v-c67f331b>產品</span><!--]--></div></header><div class="prose" data-v-c67f331b><p>我做了一個新產品：<strong><a href="http://ownmem.ai">ownmem.ai</a></strong>。從選域名到四個站點全部上線，大約 8 小時。</p>
+<p>代碼幾乎不是我寫的。我做的事情是：定方向、定規則、拍板、驗收。寫代碼的是幾個同時開工的 AI agent。</p>
+<p>這篇把整個過程攤開講：為什麼做它、怎麼分工、給 agent 定了什麼規則、架構怎麼選、踩了哪些坑。</p>
+<h2 id="%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E5%81%9A-ownmem" tabindex="-1"><a class="header-anchor" href="#%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E5%81%9A-ownmem"><span>一、為什麼做 ownmem</span></a></h2>
+<p>我自己用了大半年多 agent 協作：三十多個 agent、十台機器，共用一套記憶。我之前寫過這套系統（nest）。用久了有一個很強的感受：</p>
+<p><strong>AI 最值錢的不是模型，是它對你的瞭解。</strong></p>
+<p>但現在每家 AI 的記憶都鎖在自己家裏：</p>
+<ul>
+<li>ChatGPT 記得的東西，Claude 不知道；</li>
+<li>換個模型，又要從頭解釋一遍自己是誰、在做什麼；</li>
+<li>賬號被封、訂閲停了、服務關了，這些記憶就跟着沒了。</li>
+</ul>
+<p>ownmem 想解決的就是這件事：<strong>把 AI 記憶加密存在你自己手裏，換任何模型都能接着用。</strong></p>
+<h2 id="%E4%BA%8C%E3%80%818-%E5%B0%8F%E6%97%B6%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88" tabindex="-1"><a class="header-anchor" href="#%E4%BA%8C%E3%80%818-%E5%B0%8F%E6%97%B6%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88"><span>二、8 小時做了什麼</span></a></h2>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>域名</td>
+<td>列了幾十個候選，查註冊情況和搜索意圖，最後定了 <a href="http://ownmem.ai">ownmem.ai</a>（own + memory，你的記憶歸你）</td>
+</tr>
+<tr>
+<td>logo</td>
+<td>一隻握緊的拳頭。用 AI 生成草圖，矢量描摹後再調整，五根手指分別用五家 AI 的品牌色</td>
+</tr>
+<tr>
+<td>落地頁</td>
+<td>中英雙語，SEO 和無障礙評分做到滿分，帶結構化數據和 llms.txt</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>網頁版 AI agent，14 個以上的模型隨便切，會先搜索你的記憶再回答</td>
+</tr>
+<tr>
+<td>文檔站</td>
+<td>英文文檔，價格表直接從線上配置生成，不會和實際價格對不上</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>在線 MCP 服務器，Claude Code、Codex、ChatGPT 都能通過 OAuth 接入你的記憶</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>零知識：口令和密鑰只在瀏覽器裏，服務器只存密文</td>
+</tr>
+<tr>
+<td>收款</td>
+<td>Creem 作為代收商（Merchant of Record），幫我處理全球税務；審核已通過，支付正在接入</td>
+</tr>
+<tr>
+<td>其他</td>
+<td>用户條款、隱私政策、Search Console、support 郵箱、X 自動運營、每日錯誤自動修復</td>
+</tr>
+</tbody>
+</table>
+<p>四個代碼倉庫，五十多次提交，全部部署在 Cloudflare 上。</p>
+<h2 id="%E4%B8%89%E3%80%81%E6%80%8E%E4%B9%88%E5%88%86%E5%B7%A5%EF%BC%9A%E6%88%91%E5%8F%AA%E5%81%9A%E3%80%8C%E5%AE%9A%E6%96%B9%E5%90%91%E3%80%8D%E5%92%8C%E3%80%8C%E9%AA%8C%E6%94%B6%E3%80%8D" tabindex="-1"><a class="header-anchor" href="#%E4%B8%89%E3%80%81%E6%80%8E%E4%B9%88%E5%88%86%E5%B7%A5%EF%BC%9A%E6%88%91%E5%8F%AA%E5%81%9A%E3%80%8C%E5%AE%9A%E6%96%B9%E5%90%91%E3%80%8D%E5%92%8C%E3%80%8C%E9%AA%8C%E6%94%B6%E3%80%8D"><span>三、怎麼分工：我只做「定方向」和「驗收」</span></a></h2>
+<p>我的角色更像一個產品負責人加技術負責人：</p>
+<ol>
+<li><strong>定方向</strong>：做什麼、不做什麼、先做什麼。</li>
+<li><strong>定規則</strong>：寫進每個倉庫的 <code>AGENT.md</code>，所有 agent 都必須遵守。</li>
+<li><strong>拍板</strong>：域名選哪個、logo 選哪版、價格怎麼定、免費額度給多少。</li>
+<li><strong>驗收</strong>：打開頁面自己點、看日誌、發現不對就打回去。</li>
+</ol>
+<p>具體的活拆給幾個 agent 並行：一個做落地頁，一個做 Chat，一個做文檔站，一個做 MCP，一個寫法律條款。我同時在主會話裏處理域名、DNS、郵箱、支付審核這些需要登錄後台的事。</p>
+<p>並行帶來的問題也很實際：兩個 agent 改同一個倉庫時，一個基於舊代碼做完了功能，差點在部署時把另一個剛上線的 MCP 界面覆蓋掉。所以後來加了一條規矩：<strong>部署前必須先拉取主分支合併，跑完全部測試再上線。</strong></p>
+<h2 id="%E5%9B%9B%E3%80%81%E7%BB%99-agent-%E7%9A%84%E8%A7%84%E5%88%99%EF%BC%9A%E8%83%BD%E7%94%A8%E5%BC%80%E6%BA%90%E7%9A%84%E5%B0%B1%E5%88%AB%E6%89%8B%E6%90%93" tabindex="-1"><a class="header-anchor" href="#%E5%9B%9B%E3%80%81%E7%BB%99-agent-%E7%9A%84%E8%A7%84%E5%88%99%EF%BC%9A%E8%83%BD%E7%94%A8%E5%BC%80%E6%BA%90%E7%9A%84%E5%B0%B1%E5%88%AB%E6%89%8B%E6%90%93"><span>四、給 agent 的規則：能用開源的就別手搓</span></a></h2>
+<p>每個倉庫的 <code>AGENT.md</code> 裏，最重要的一條是這樣寫的：</p>
+<blockquote>
+<p><strong>用開源庫是最高效的方式。</strong> 動手寫任何模塊之前，先找有沒有成熟的開源實現可以直接用或改。</p>
+<p>能用開源的就不手寫；但只選<strong>許可證允許商用（MIT / Apache-2.0 / BSD）</strong>、<strong>最近 6 個月有維護</strong>、使用面廣的庫。</p>
+</blockquote>
+<p>這一條決定了 8 小時能做完。拆開看，ownmem 的每一塊都是開源組件拼出來的：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>用的開源庫</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>網站框架</td>
+<td>Next.js + OpenNext（部署到 Cloudflare Workers）</td>
+</tr>
+<tr>
+<td>登錄註冊</td>
+<td>Better Auth</td>
+</tr>
+<tr>
+<td>數據庫</td>
+<td>Cloudflare D1 + Drizzle ORM</td>
+</tr>
+<tr>
+<td>AI 對話和工具調用</td>
+<td>Vercel AI SDK，模型走 OpenRouter</td>
+</tr>
+<tr>
+<td>本地記憶搜索</td>
+<td>Orama（在瀏覽器裏建索引）</td>
+</tr>
+<tr>
+<td>密鑰派生</td>
+<td>Argon2id（hash-wasm）</td>
+</tr>
+<tr>
+<td>恢復短語</td>
+<td>BIP39（@scure/bip39），和加密錢包同一套標準</td>
+</tr>
+<tr>
+<td>導出打包</td>
+<td>fflate</td>
+</tr>
+<tr>
+<td>文檔站</td>
+<td>Fumadocs</td>
+</tr>
+<tr>
+<td>MCP 服務器</td>
+<td>Cloudflare 的 agents SDK + workers-oauth-provider</td>
+</tr>
+</tbody>
+</table>
+<p>如果這些都讓 agent 從零寫，光一個安全的登錄系統就夠寫一天，還不一定寫得對。<strong>AI 寫代碼快，但最快的代碼是不用寫的代碼。</strong></p>
+<p><code>AGENT.md</code> 裏還有另外幾條紅線：</p>
+<ul>
+<li><strong>零知識不能破</strong>：任何功能都不能讓服務器拿到明文記憶或密鑰。</li>
+<li><strong>定價必須有利潤</strong>：每一項收費都要算清成本和手續費，不能做虧本買賣。</li>
+<li><strong>不誇大宣傳</strong>：頁面上寫的每一句都必須是真的。</li>
+</ul>
+<h2 id="%E4%BA%94%E3%80%81%E9%9B%B6%E7%9F%A5%E8%AF%86%E5%8A%A0%E5%AF%86%E6%98%AF%E6%80%8E%E4%B9%88%E5%81%9A%E7%9A%84" tabindex="-1"><a class="header-anchor" href="#%E4%BA%94%E3%80%81%E9%9B%B6%E7%9F%A5%E8%AF%86%E5%8A%A0%E5%AF%86%E6%98%AF%E6%80%8E%E4%B9%88%E5%81%9A%E7%9A%84"><span>五、零知識加密是怎麼做的</span></a></h2>
+<p>這是 ownmem 和其他「AI 記憶」產品最大的區別，所以多寫幾句。</p>
+<ol>
+<li>你設置的口令在瀏覽器裏用 Argon2id 派生出兩把鑰匙：一把用來登錄驗證，一把用來加密。</li>
+<li>真正加密數據的是一把隨機生成的數據密鑰，用 AES-256-GCM 加密你的記憶文件。</li>
+<li>數據密鑰再用口令派生出的鑰匙包起來，和密文一起存到服務器。</li>
+<li>另外生成一組 12 個詞的恢復短語，忘了口令時用它找回。<strong>這組詞只有你有。</strong></li>
+</ol>
+<p>結果是：<strong>服務器上只有密文。</strong> 就算我是管理員，也看不到任何用户存了什麼。</p>
+<p>代價也要説清楚：口令和恢復短語都丟了，數據就真的找不回來了。這和硬件錢包是同一個道理。</p>
+<h2 id="%E5%85%AD%E3%80%81%E8%AE%B0%E5%BF%86%E6%80%8E%E4%B9%88%E7%94%A8%EF%BC%9A%E4%B8%8D%E6%98%AF%E6%AF%8F%E6%AC%A1%E6%8A%8A%E5%85%A8%E9%83%A8%E8%AE%B0%E5%BF%86%E5%A1%9E%E7%BB%99%E6%A8%A1%E5%9E%8B" tabindex="-1"><a class="header-anchor" href="#%E5%85%AD%E3%80%81%E8%AE%B0%E5%BF%86%E6%80%8E%E4%B9%88%E7%94%A8%EF%BC%9A%E4%B8%8D%E6%98%AF%E6%AF%8F%E6%AC%A1%E6%8A%8A%E5%85%A8%E9%83%A8%E8%AE%B0%E5%BF%86%E5%A1%9E%E7%BB%99%E6%A8%A1%E5%9E%8B"><span>六、記憶怎麼用：不是每次把全部記憶塞給模型</span></a></h2>
+<p>這部分直接搬了我自己 nest 系統裏驗證過的設計：</p>
+<ul>
+<li><strong>常駐層</strong>：一個很短的 <code>resident.md</code>，放「你是誰、你的偏好」，每次對話都帶上。</li>
+<li><strong>按需層</strong>：其餘記憶都是一個個主題文件，模型需要時先搜索，再打開相關的那幾個。</li>
+<li>搜索只返回片段，不返回全文，省錢也更準。</li>
+<li>每次發給模型的內容，用户都能點開「查看發送內容」自己核對。</li>
+</ul>
+<p>多設備同步也照搬了 nest 的思路：每台設備寫自己的區域，再通過「蒸餾」把各設備的筆記合併進共享層，衝突時兩份都保留，<strong>絕不覆蓋還沒同步的改動</strong>。</p>
+<h2 id="%E4%B8%83%E3%80%81mcp%EF%BC%9A%E8%AE%A9-claude%E3%80%81chatgpt%E3%80%81codex-%E9%83%BD%E8%83%BD%E7%94%A8%E4%BD%A0%E7%9A%84%E8%AE%B0%E5%BF%86" tabindex="-1"><a class="header-anchor" href="#%E4%B8%83%E3%80%81mcp%EF%BC%9A%E8%AE%A9-claude%E3%80%81chatgpt%E3%80%81codex-%E9%83%BD%E8%83%BD%E7%94%A8%E4%BD%A0%E7%9A%84%E8%AE%B0%E5%BF%86"><span>七、MCP：讓 Claude、ChatGPT、Codex 都能用你的記憶</span></a></h2>
+<p>只做一個網頁聊天還不夠。很多人的主力工具是 Claude Code、Codex、ChatGPT，所以做了在線 MCP：</p>
+<pre class="hljs"><code>claude mcp add --transport http ownmem https://mcp.ownmem.ai/mcp
+</code></pre>
+<p>難點在於：既然是零知識，服務器解不開你的記憶，MCP 怎麼讀？</p>
+<p>答案是<strong>讓你的瀏覽器來解</strong>：MCP 請求轉發到你打開並解鎖的 ownmem 網頁，由瀏覽器解密、搜索，只把結果片段傳回去。服務器只做轉發，不存內容。</p>
+<p>如果你希望網頁關着也能用，可以手動開啓「Agent 共享」：選幾個文件夾放到服務器上。這部分<strong>不是零知識的</strong>，頁面上會明確告訴你。</p>
+<h2 id="%E5%85%AB%E3%80%81%E8%B8%A9%E8%BF%87%E7%9A%84%E5%9D%91" tabindex="-1"><a class="header-anchor" href="#%E5%85%AB%E3%80%81%E8%B8%A9%E8%BF%87%E7%9A%84%E5%9D%91"><span>八、踩過的坑</span></a></h2>
+<p><strong>1. Cloudflare 免費版的 10 毫秒 CPU 上限。</strong> 上線後 /chat 時不時報 1102 錯誤。抓日誌一看，是 Next.js 渲染一次頁面要 8 到 25 毫秒，免費版每次請求只給 10 毫秒 CPU。升級到每月 5 美元的付費版後，連續請求 40 次全部成功。</p>
+<p><strong>2. 多設備同步衝突。</strong> 我自己在兩台設備上用，很快就出現了「一邊改了沒同步上去」的情況。後來改成：頁面回到前台、窗口獲得焦點、網絡恢復、剛解鎖時都先拉最新版本；同一個瀏覽器多個標籤頁只讓一個負責同步；衝突時兩份都保留。</p>
+<p><strong>3. 轉發的郵件進了垃圾箱。</strong> support 郵箱用 Cloudflare 轉發到 Gmail，郵件其實都到了，只是全在垃圾郵件裏。最後改成用一個郵件 Worker 接收，轉發的同時存一份副本，每天自動彙總。</p>
+<p><strong>4. 模型猜文件名。</strong> 問「我是誰」時，模型去打開一個根本不存在的 <code>profile.md</code>。修法是在系統提示詞裏規定只能打開目錄或搜索結果裏出現過的文件，並把目錄列表直接給模型。</p>
+<p><strong>5. 自動化不能停在「上線」。</strong> 我在本機加了幾個定時任務：每小時隨機發一條推廣，每週跑一次競品調研，每天早上自動讀線上錯誤、修復並開 PR 給我審核。</p>
+<h2 id="%E4%B9%9D%E3%80%81%E5%87%A0%E7%82%B9%E6%84%9F%E5%8F%97" tabindex="-1"><a class="header-anchor" href="#%E4%B9%9D%E3%80%81%E5%87%A0%E7%82%B9%E6%84%9F%E5%8F%97"><span>九、幾點感受</span></a></h2>
+<ol>
+<li><strong>一個人的產品，瓶頸已經不是寫代碼了。</strong> 是判斷：做什麼、不做什麼、哪個版本更好、哪句文案是真的。</li>
+<li><strong>規則比提示詞重要。</strong> 一句「能用開源的就別手搓」，比寫一大段需求描述有用得多。</li>
+<li><strong>驗收不能交給 agent。</strong> agent 會説「已完成」，但只有自己打開頁面點一遍，才知道是不是真的能用。</li>
+<li><strong>8 小時上線只是開始。</strong> 接下來最難的是第一批真實用户和第一筆收入。</li>
+</ol>
+<hr>
+<p>ownmem 現在可以免費註冊試用：<a href="https://ownmem.ai">ownmem.ai</a>。</p>
+<p>如果你也受夠了每換一個 AI 就要重新介紹自己，歡迎來試試，有問題可以發郵件到 <a href="mailto:support@ownmem.ai">support@ownmem.ai</a>。</p>
+</div><footer class="article-after" data-v-c67f331b><a class="project-link" href="https://ownmem.ai" target="_blank" rel="noopener noreferrer" data-v-c67f331b><span class="project-link__label" data-v-c67f331b>項目 / 證據</span><span class="project-link__name" data-v-c67f331b>ownmem</span></a><section class="related" data-v-c67f331b><h2 class="related__title" data-v-c67f331b>延伸閲讀</h2><!--[--><a href="/hk/articles/nestwork-multi-agent-memory/" class="related__item" data-v-c67f331b>用 Git 給多個 AI Agent 同步一個會成長的大腦</a><a href="/hk/articles/slim-agent-memory/" class="related__item" data-v-c67f331b>給 agent 的記憶瘦身：常駐和按需分層</a><a href="/hk/articles/why-harness-engineering/" class="related__item" data-v-c67f331b>我為什麼要做 Harness Engineering</a><!--]--></section></footer></article></main><footer class="site-footer" data-v-ed3d90c2><div class="container site-footer__inner" data-v-ed3d90c2><div class="site-footer__main" data-v-ed3d90c2><span class="muted" data-v-ed3d90c2>© 2026 杨青峰</span><span class="muted" data-v-ed3d90c2>部署節點 境外 · GitHub Pages</span></div><div class="site-footer__links" data-v-ed3d90c2><!--[--><a href="https://ownmem.ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="ownmem.ai" title="ownmem.ai" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/soullucklyman" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X（@soullucklyman）" title="X（@soullucklyman）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/ownmem_ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X（@ownmem_ai）" title="X（@ownmem_ai）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="抖音（歌賊王）" title="抖音（歌賊王）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="小紅書（歌賊王）" title="小紅書（歌賊王）" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://github.com/songth1ef" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="GitHub" title="GitHub" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://space.bilibili.com/299377734" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="嗶哩嗶哩" title="嗶哩嗶哩" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.conf1g.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="conf1g.com" title="conf1g.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.udes1gn.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="udes1gn.com" title="udes1gn.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><!--]--></div><div class="site-footer__compliance" data-v-ed3d90c2><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤ICP备2022075244号</a><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030602006933" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤公网安备 44030602006933号</a></div></div></footer><!--]--></div>
+  </body>
+</html>

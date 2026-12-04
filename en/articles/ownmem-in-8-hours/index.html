@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="杨青峰" />
+    <title>From Domain to Launch in 8 Hours: Shipping ownmem with a Few AI Agents · 杨青峰</title>
+    <meta name="description" content="Picking the domain, designing the logo, then a landing page, a web chat agent, a docs site, a remote MCP server, zero-knowledge encryption and Creem payments. ownmem.ai went live in about 8 hours. Almost all of the code was written by several AI agents working in parallel, under one core rule I gave them, &quot;If open source can do it, don&#39;t hand-roll it.&quot; This post covers the whole process, the architecture choices, and the traps I hit.">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta property="og:title" content="From Domain to Launch in 8 Hours: Shipping ownmem with a Few AI Agents · 杨青峰">
+    <meta property="og:description" content="Picking the domain, designing the logo, then a landing page, a web chat agent, a docs site, a remote MCP server, zero-knowledge encryption and Creem payments. ownmem.ai went live in about 8 hours. Almost all of the code was written by several AI agents working in parallel, under one core rule I gave them, &quot;If open source can do it, don&#39;t hand-roll it.&quot; This post covers the whole process, the architecture choices, and the traps I hit.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://songth1ef.com/en/articles/ownmem-in-8-hours/">
+    <meta property="og:image" content="https://songth1ef.com/images/avatar-thumb.jpeg">
+    <link rel="canonical" href="https://songth1ef.com/en/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="zh-CN" href="https://songth1ef.com/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="zh-HK" href="https://songth1ef.com/hk/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="en" href="https://songth1ef.com/en/articles/ownmem-in-8-hours/">
+    <link rel="alternate" hreflang="x-default" href="https://songth1ef.com/articles/ownmem-in-8-hours/">
+    <script id="page-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"From Domain to Launch in 8 Hours: Shipping ownmem with a Few AI Agents","description":"Picking the domain, designing the logo, then a landing page, a web chat agent, a docs site, a remote MCP server, zero-knowledge encryption and Creem payments. ownmem.ai went live in about 8 hours. Almost all of the code was written by several AI agents working in parallel, under one core rule I gave them, \"If open source can do it, don't hand-roll it.\" This post covers the whole process, the architecture choices, and the traps I hit.","image":["https://songth1ef.com/images/avatar-thumb.jpeg"],"datePublished":"2026-11-28T00:00:00+08:00","author":{"@type":"Person","name":"杨青峰","alternateName":"歌贼王","url":"https://songth1ef.com/","sameAs":["https://ownmem.ai","https://x.com/soullucklyman","https://x.com/ownmem_ai","https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS","https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b","https://github.com/songth1ef","https://space.bilibili.com/299377734","https://www.conf1g.com","https://www.udes1gn.com"]},"mainEntityOfPage":"https://songth1ef.com/en/articles/ownmem-in-8-hours/","inLanguage":"en","keywords":["Indie Development","AI Agent","Going Global","Product"]}</script>
+    <link rel="stylesheet" href="/assets/ArticleDetailView-CDDERoYU.css">
+    <script type="module" crossorigin src="/assets/index-FTEowJs6.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/markdown-B1ss7Bvu.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-D_ey_NaS.css">
+  </head>
+  <body>
+    <div id="app"><!--[--><div class="light-field" aria-hidden="true" data-v-16bfe991><i class="blob blob--1" data-v-16bfe991></i><i class="blob blob--2" data-v-16bfe991></i><i class="blob blob--3" data-v-16bfe991></i><i class="blob blob--4" data-v-16bfe991></i><div class="sweep" data-v-16bfe991></div></div><div class="rainbow-backdrop" style="opacity:0;" aria-hidden="true" data-v-8f980eed><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" data-v-8f980eed><g class="rainbow rainbow--big" data-v-8f980eed><!--[--><path d="M 0 972 A 720 720 0 0 1 1440 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 22 972 A 698 698 0 0 1 1418 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 44 972 A 676 676 0 0 1 1396 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 66 972 A 654 654 0 0 1 1374 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 88 972 A 632 632 0 0 1 1352 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 110 972 A 610 610 0 0 1 1330 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 132 972 A 588 588 0 0 1 1308 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g><g class="rainbow rainbow--small" data-v-8f980eed><!--[--><path d="M 290 972 A 430 430 0 0 1 1150 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 308 972 A 412 412 0 0 1 1132 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 326 972 A 394 394 0 0 1 1114 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 344 972 A 376 376 0 0 1 1096 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 362 972 A 358 358 0 0 1 1078 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 380 972 A 340 340 0 0 1 1060 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 398 972 A 322 322 0 0 1 1042 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g></svg></div><header class="site-header" data-v-6ca84f4f><div class="container site-header__inner" data-v-6ca84f4f><a href="/en/" class="brand" data-v-6ca84f4f>杨青峰</a><nav class="nav" data-v-6ca84f4f><!--[--><a href="/en/" class="nav__link" data-v-6ca84f4f>Home</a><a href="/en/articles/" class="nav__link" data-v-6ca84f4f>Writing</a><!--]--><button class="icon-toggle" aria-label="theme.auto" title="theme.auto" data-v-6ca84f4f>◐</button><div class="lang" data-v-6ca84f4f data-v-5ac7428c><button class="lang__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="select language" data-v-5ac7428c><span data-v-5ac7428c>EN</span><svg class="lang__caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" data-v-5ac7428c><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-v-5ac7428c></path></svg></button><!----></div></nav></div></header><main class="page"><article class="container prose-wrap" data-v-c67f331b><a href="/en/articles/" class="back" data-v-c67f331b>← Back to all posts</a><header class="article-head" data-v-c67f331b><h1 class="article-title" data-v-c67f331b>From Domain to Launch in 8 Hours: Shipping ownmem with a Few AI Agents</h1><div class="article-meta" data-v-c67f331b><time datetime="2026-11-28" data-v-c67f331b>2026-11-28</time><span class="dot" data-v-c67f331b>·</span><span data-v-c67f331b>8 min read</span><!--[--><span class="meta-tag" data-v-c67f331b>Indie Development</span><span class="meta-tag" data-v-c67f331b>AI Agent</span><span class="meta-tag" data-v-c67f331b>Going Global</span><span class="meta-tag" data-v-c67f331b>Product</span><!--]--></div></header><div class="prose" data-v-c67f331b><p>I built a new product: <strong><a href="http://ownmem.ai">ownmem.ai</a></strong>. From picking the domain to having all four sites live took about 8 hours.</p>
+<p>I wrote almost none of the code. My job was to set direction, set rules, make calls, and check the work. The code came from several AI agents working at the same time.</p>
+<p>This post lays out the whole thing: why I built it, how the work was split, the rules the agents followed, the architecture, and the traps.</p>
+<h2 id="1.-why-ownmem" tabindex="-1"><a class="header-anchor" href="#1.-why-ownmem"><span>1. Why ownmem</span></a></h2>
+<p>For most of this year I’ve run multi-agent work: thirty-plus agents on ten machines sharing one memory. I’ve written about that system (nest) before. Using it for months left me with one strong conviction:</p>
+<p><strong>The most valuable thing about an AI isn’t the model. It’s how well it knows you.</strong></p>
+<p>But today every AI keeps its memory locked inside its own walls:</p>
+<ul>
+<li>what ChatGPT remembers, Claude doesn’t know;</li>
+<li>switch models and you explain who you are and what you’re doing all over again;</li>
+<li>get banned, cancel a plan, or watch a service shut down, and that memory is gone.</li>
+</ul>
+<p>ownmem is built for exactly this: <strong>keep your AI memory encrypted and in your own hands, and carry it to any model.</strong></p>
+<h2 id="2.-what-got-built-in-8-hours" tabindex="-1"><a class="header-anchor" href="#2.-what-got-built-in-8-hours"><span>2. What got built in 8 hours</span></a></h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain</td>
+<td>Dozens of candidates checked for availability and search intent; <a href="http://ownmem.ai">ownmem.ai</a> won (own + memory: your memory is yours)</td>
+</tr>
+<tr>
+<td>Logo</td>
+<td>A clenched fist. An AI-generated sketch, traced to vector and refined, each finger in one AI brand’s color</td>
+</tr>
+<tr>
+<td>Landing page</td>
+<td>English and Chinese, full marks on SEO and accessibility audits, structured data and llms.txt</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>A web AI agent with 14+ models to switch between; it searches your memory before answering</td>
+</tr>
+<tr>
+<td>Docs</td>
+<td>English docs; the price table is generated from live config, so it can’t drift from real prices</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>A remote MCP server that Claude Code, Codex and ChatGPT can connect to over OAuth</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Zero-knowledge: passphrase and keys stay in the browser, the server stores ciphertext only</td>
+</tr>
+<tr>
+<td>Payments</td>
+<td>Creem as Merchant of Record handles global sales tax; the store is approved and checkout is being wired in</td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td>Terms, privacy policy, Search Console, a support inbox, automated X posting, daily automatic error fixing</td>
+</tr>
+</tbody>
+</table>
+<p>Four repositories, fifty-plus commits, all deployed on Cloudflare.</p>
+<h2 id="3.-the-split%3A-i-only-set-direction-and-check-the-work" tabindex="-1"><a class="header-anchor" href="#3.-the-split%3A-i-only-set-direction-and-check-the-work"><span>3. The split: I only set direction and check the work</span></a></h2>
+<p>My role was closer to product lead plus tech lead:</p>
+<ol>
+<li><strong>Direction</strong>: what to build, what not to build, what comes first.</li>
+<li><strong>Rules</strong>: written into every repo’s <code>AGENT.md</code>, binding on every agent.</li>
+<li><strong>Calls</strong>: which domain, which logo version, what price, how much free quota.</li>
+<li><strong>Acceptance</strong>: open the page and click through it, read the logs, send it back when it’s wrong.</li>
+</ol>
+<p>The actual work was split across agents running in parallel: one on the landing page, one on chat, one on docs, one on MCP, one on the legal pages. Meanwhile, in the main session, I handled domain, DNS, email and payment review, the things that need dashboard logins.</p>
+<p>Parallel work brought a very concrete problem. Two agents changed the same repo; one finished a feature on top of old code and nearly overwrote the other’s freshly shipped MCP UI at deploy time. So a new rule went in: <strong>before deploying, pull and merge main, and run the full test suite.</strong></p>
+<h2 id="4.-the-rule-for-agents%3A-if-open-source-can-do-it%2C-don%E2%80%99t-hand-roll-it" tabindex="-1"><a class="header-anchor" href="#4.-the-rule-for-agents%3A-if-open-source-can-do-it%2C-don%E2%80%99t-hand-roll-it"><span>4. The rule for agents: if open source can do it, don’t hand-roll it</span></a></h2>
+<p>The most important line in every repo’s <code>AGENT.md</code> reads:</p>
+<blockquote>
+<p><strong>Using open-source libraries is the most efficient path.</strong> Before writing any module, look for a mature open-source implementation you can use or adapt.</p>
+<p>Don’t hand-write what open source already does well, but only pick libraries that are <strong>commercially licensed (MIT / Apache-2.0 / BSD)</strong>, <strong>maintained within the last 6 months</strong>, and widely used.</p>
+</blockquote>
+<p>This rule is why 8 hours was enough. Take ownmem apart and every piece is an open-source component:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Open-source library</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web framework</td>
+<td>Next.js + OpenNext (deployed to Cloudflare Workers)</td>
+</tr>
+<tr>
+<td>Sign-up and login</td>
+<td>Better Auth</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Cloudflare D1 + Drizzle ORM</td>
+</tr>
+<tr>
+<td>AI chat and tool calls</td>
+<td>Vercel AI SDK, models via OpenRouter</td>
+</tr>
+<tr>
+<td>Local memory search</td>
+<td>Orama (index built in the browser)</td>
+</tr>
+<tr>
+<td>Key derivation</td>
+<td>Argon2id (hash-wasm)</td>
+</tr>
+<tr>
+<td>Recovery phrase</td>
+<td>BIP39 (@scure/bip39), the same standard crypto wallets use</td>
+</tr>
+<tr>
+<td>Export bundling</td>
+<td>fflate</td>
+</tr>
+<tr>
+<td>Docs site</td>
+<td>Fumadocs</td>
+</tr>
+<tr>
+<td>MCP server</td>
+<td>Cloudflare’s agents SDK + workers-oauth-provider</td>
+</tr>
+</tbody>
+</table>
+<p>Had the agents written all of this from scratch, a secure login system alone could eat a day, and might still be wrong. <strong>AI writes code fast, but the fastest code is the code you don’t write.</strong></p>
+<p><code>AGENT.md</code> has a few more red lines:</p>
+<ul>
+<li><strong>Zero-knowledge is non-negotiable</strong>: no feature may give the server plaintext memory or keys.</li>
+<li><strong>Every price must make a profit</strong>: each charge accounts for cost and fees; no selling at a loss.</li>
+<li><strong>No overclaiming</strong>: every sentence on the site has to be true.</li>
+</ul>
+<h2 id="5.-how-the-zero-knowledge-encryption-works" tabindex="-1"><a class="header-anchor" href="#5.-how-the-zero-knowledge-encryption-works"><span>5. How the zero-knowledge encryption works</span></a></h2>
+<p>This is the biggest difference between ownmem and other “AI memory” products, so a few more words.</p>
+<ol>
+<li>Your passphrase goes through Argon2id in the browser to derive two keys: one to authenticate, one to encrypt.</li>
+<li>The data itself is encrypted with a randomly generated data key, using AES-256-GCM.</li>
+<li>That data key is wrapped with the passphrase-derived key and stored on the server next to the ciphertext.</li>
+<li>A separate 12-word recovery phrase is generated for when you forget your passphrase. <strong>Only you have those words.</strong></li>
+</ol>
+<p>The result: <strong>the server holds ciphertext only.</strong> Even as the admin, I can’t see what any user stores.</p>
+<p>The cost has to be said plainly too: lose both the passphrase and the recovery phrase, and the data really is gone. Same logic as a hardware wallet.</p>
+<h2 id="6.-using-memory%3A-not-stuffing-everything-into-the-model-every-time" tabindex="-1"><a class="header-anchor" href="#6.-using-memory%3A-not-stuffing-everything-into-the-model-every-time"><span>6. Using memory: not stuffing everything into the model every time</span></a></h2>
+<p>This part reuses the design already proven in my own nest system:</p>
+<ul>
+<li><strong>Resident tier</strong>: a short <code>resident.md</code> with who you are and your preferences, included in every conversation.</li>
+<li><strong>On-demand tier</strong>: everything else lives in topic files; the model searches first, then opens the few that matter.</li>
+<li>Search returns snippets, not whole files: cheaper and more accurate.</li>
+<li>Users can open “view what was sent” to check exactly what went to the model.</li>
+</ul>
+<p>Multi-device sync follows nest too: each device writes to its own area, and a “distill” step merges device notes into a shared layer. On conflict both versions are kept, and <strong>unsynced edits are never overwritten</strong>.</p>
+<h2 id="7.-mcp%3A-your-memory-in-claude%2C-chatgpt-and-codex" tabindex="-1"><a class="header-anchor" href="#7.-mcp%3A-your-memory-in-claude%2C-chatgpt-and-codex"><span>7. MCP: your memory in Claude, ChatGPT and Codex</span></a></h2>
+<p>A web chat alone isn’t enough. Many people live in Claude Code, Codex or ChatGPT, so there’s a remote MCP server:</p>
+<pre class="hljs"><code>claude mcp add --transport http ownmem https://mcp.ownmem.ai/mcp
+</code></pre>
+<p>The hard part: if it’s zero-knowledge, the server can’t decrypt your memory, so how does MCP read it?</p>
+<p>Answer: <strong>your browser decrypts it.</strong> MCP requests are relayed to your open, unlocked ownmem tab, which decrypts and searches locally and sends back only the result snippets. The server relays; it doesn’t store content.</p>
+<p>If you want agents to work with the tab closed, you can opt into “Agent share”: pick a few folders to keep on the server. That part <strong>is not zero-knowledge</strong>, and the UI says so explicitly.</p>
+<h2 id="8.-traps" tabindex="-1"><a class="header-anchor" href="#8.-traps"><span>8. Traps</span></a></h2>
+<p><strong>1. Cloudflare’s 10 ms CPU cap on the free plan.</strong> After launch, /chat threw intermittent 1102 errors. The logs showed Next.js needing 8 to 25 ms of CPU per render, while the free plan allows 10 ms per request. After moving to the $5/month paid plan, 40 requests in a row all succeeded.</p>
+<p><strong>2. Multi-device sync conflicts.</strong> Using it on two devices myself, I quickly hit “edited here, never synced.” The fix: pull the latest whenever the page comes back to the foreground, the window gets focus, the network returns, or the vault is unlocked; only one tab per browser does the syncing; on conflict, keep both.</p>
+<p><strong>3. Forwarded mail landing in spam.</strong> The support inbox forwarded through Cloudflare to Gmail. Everything arrived, just all in spam. It now goes through an email Worker that forwards and keeps a copy, with a daily summary.</p>
+<p><strong>4. The model guessing file names.</strong> Asked “who am I,” the model tried to open a <code>profile.md</code> that didn’t exist. The fix: the system prompt only allows opening files that appear in the directory listing or search results, and the listing is handed to the model directly.</p>
+<p><strong>5. Automation can’t stop at “launched.”</strong> A few scheduled jobs now run on my machine: a promo post at a random time each hour, weekly competitor research, and every morning an automatic read of production errors that fixes them and opens a PR for my review.</p>
+<h2 id="9.-takeaways" tabindex="-1"><a class="header-anchor" href="#9.-takeaways"><span>9. Takeaways</span></a></h2>
+<ol>
+<li><strong>For a one-person product, the bottleneck is no longer writing code.</strong> It’s judgment: what to build, what not to, which version is better, which sentence is actually true.</li>
+<li><strong>Rules beat prompts.</strong> One line, “if open source can do it, don’t hand-roll it,” is worth more than a long requirements essay.</li>
+<li><strong>Don’t delegate acceptance to agents.</strong> An agent will say “done”; only clicking through it yourself tells you whether it really works.</li>
+<li><strong>Shipping in 8 hours is only the start.</strong> The hard part now is the first real users and the first revenue.</li>
+</ol>
+<hr>
+<p>ownmem is free to sign up and try: <a href="https://ownmem.ai">ownmem.ai</a>.</p>
+<p>If you’re tired of re-introducing yourself every time you switch AIs, give it a try. Questions go to <a href="mailto:support@ownmem.ai">support@ownmem.ai</a>.</p>
+</div><footer class="article-after" data-v-c67f331b><a class="project-link" href="https://ownmem.ai" target="_blank" rel="noopener noreferrer" data-v-c67f331b><span class="project-link__label" data-v-c67f331b>Project / evidence</span><span class="project-link__name" data-v-c67f331b>ownmem</span></a><section class="related" data-v-c67f331b><h2 class="related__title" data-v-c67f331b>Related reading</h2><!--[--><a href="/en/articles/nestwork-multi-agent-memory/" class="related__item" data-v-c67f331b>Giving Multiple AI Agents One Shared Brain That Grows — With Git</a><a href="/en/articles/slim-agent-memory/" class="related__item" data-v-c67f331b>Slimming Down Agent Memory: Resident vs. On-Demand</a><a href="/en/articles/why-harness-engineering/" class="related__item" data-v-c67f331b>Why I Want to Work on Harness Engineering</a><!--]--></section></footer></article></main><footer class="site-footer" data-v-ed3d90c2><div class="container site-footer__inner" data-v-ed3d90c2><div class="site-footer__main" data-v-ed3d90c2><span class="muted" data-v-ed3d90c2>© 2026 杨青峰</span><span class="muted" data-v-ed3d90c2>Node Global · GitHub Pages</span></div><div class="site-footer__links" data-v-ed3d90c2><!--[--><a href="https://ownmem.ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="ownmem.ai" title="ownmem.ai" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/soullucklyman" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X (@soullucklyman)" title="X (@soullucklyman)" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/ownmem_ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X (@ownmem_ai)" title="X (@ownmem_ai)" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="Douyin" title="Douyin" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="Xiaohongshu (RED)" title="Xiaohongshu (RED)" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://github.com/songth1ef" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="GitHub" title="GitHub" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://space.bilibili.com/299377734" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="Bilibili" title="Bilibili" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.conf1g.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="conf1g.com" title="conf1g.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.udes1gn.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="udes1gn.com" title="udes1gn.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><!--]--></div><div class="site-footer__compliance" data-v-ed3d90c2><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤ICP备2022075244号</a><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030602006933" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤公网安备 44030602006933号</a></div></div></footer><!--]--></div>
+  </body>
+</html>

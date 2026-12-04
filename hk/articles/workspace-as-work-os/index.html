@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="杨青峰" />
+    <title>我把一個 git 倉庫做成了「工作操作系統」——AI Coding 的兩層工作流 · 杨青峰</title>
+    <meta name="description" content="大多數人用 AI 寫代碼，是把 AI 當一個更快的手。我的做法是分兩層：底層用一個 git 倉庫當「工作操作系統」，沉澱判斷、工具和給 AI 的行為指令；上層是一天之內收集需求、AI 執行、commit 生成日報的閉環。前者管「判斷怎麼不跑偏」，後者管「一天怎麼幹完」。">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta property="og:title" content="我把一個 git 倉庫做成了「工作操作系統」——AI Coding 的兩層工作流 · 杨青峰">
+    <meta property="og:description" content="大多數人用 AI 寫代碼，是把 AI 當一個更快的手。我的做法是分兩層：底層用一個 git 倉庫當「工作操作系統」，沉澱判斷、工具和給 AI 的行為指令；上層是一天之內收集需求、AI 執行、commit 生成日報的閉環。前者管「判斷怎麼不跑偏」，後者管「一天怎麼幹完」。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://songth1ef.com/hk/articles/workspace-as-work-os/">
+    <meta property="og:image" content="https://songth1ef.com/images/avatar-thumb.jpeg">
+    <link rel="canonical" href="https://songth1ef.com/hk/articles/workspace-as-work-os/">
+    <link rel="alternate" hreflang="zh-CN" href="https://songth1ef.com/articles/workspace-as-work-os/">
+    <link rel="alternate" hreflang="zh-HK" href="https://songth1ef.com/hk/articles/workspace-as-work-os/">
+    <link rel="alternate" hreflang="en" href="https://songth1ef.com/en/articles/workspace-as-work-os/">
+    <link rel="alternate" hreflang="x-default" href="https://songth1ef.com/articles/workspace-as-work-os/">
+    <script id="page-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"我把一個 git 倉庫做成了「工作操作系統」——AI Coding 的兩層工作流","description":"大多數人用 AI 寫代碼，是把 AI 當一個更快的手。我的做法是分兩層：底層用一個 git 倉庫當「工作操作系統」，沉澱判斷、工具和給 AI 的行為指令；上層是一天之內收集需求、AI 執行、commit 生成日報的閉環。前者管「判斷怎麼不跑偏」，後者管「一天怎麼幹完」。","image":["https://songth1ef.com/images/avatar-thumb.jpeg"],"datePublished":"2026-06-13T00:00:00+08:00","author":{"@type":"Person","name":"杨青峰","alternateName":"歌贼王","url":"https://songth1ef.com/","sameAs":["https://ownmem.ai","https://x.com/soullucklyman","https://x.com/ownmem_ai","https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS","https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b","https://github.com/songth1ef","https://space.bilibili.com/299377734","https://www.conf1g.com","https://www.udes1gn.com"]},"mainEntityOfPage":"https://songth1ef.com/hk/articles/workspace-as-work-os/","inLanguage":"zh-HK","keywords":["方法論","AI","工作流"]}</script>
+    <link rel="stylesheet" href="/assets/ArticleDetailView-CDDERoYU.css">
+    <script type="module" crossorigin src="/assets/index-FTEowJs6.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/markdown-B1ss7Bvu.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-D_ey_NaS.css">
+  </head>
+  <body>
+    <div id="app"><!--[--><div class="light-field" aria-hidden="true" data-v-16bfe991><i class="blob blob--1" data-v-16bfe991></i><i class="blob blob--2" data-v-16bfe991></i><i class="blob blob--3" data-v-16bfe991></i><i class="blob blob--4" data-v-16bfe991></i><div class="sweep" data-v-16bfe991></div></div><div class="rainbow-backdrop" style="opacity:0;" aria-hidden="true" data-v-8f980eed><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" data-v-8f980eed><g class="rainbow rainbow--big" data-v-8f980eed><!--[--><path d="M 0 972 A 720 720 0 0 1 1440 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 22 972 A 698 698 0 0 1 1418 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 44 972 A 676 676 0 0 1 1396 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 66 972 A 654 654 0 0 1 1374 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 88 972 A 632 632 0 0 1 1352 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 110 972 A 610 610 0 0 1 1330 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 132 972 A 588 588 0 0 1 1308 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g><g class="rainbow rainbow--small" data-v-8f980eed><!--[--><path d="M 290 972 A 430 430 0 0 1 1150 972" stroke="#ff6b6b" data-v-8f980eed></path><path d="M 308 972 A 412 412 0 0 1 1132 972" stroke="#ffa94d" data-v-8f980eed></path><path d="M 326 972 A 394 394 0 0 1 1114 972" stroke="#ffd43b" data-v-8f980eed></path><path d="M 344 972 A 376 376 0 0 1 1096 972" stroke="#69db7c" data-v-8f980eed></path><path d="M 362 972 A 358 358 0 0 1 1078 972" stroke="#4dabf7" data-v-8f980eed></path><path d="M 380 972 A 340 340 0 0 1 1060 972" stroke="#748ffc" data-v-8f980eed></path><path d="M 398 972 A 322 322 0 0 1 1042 972" stroke="#b197fc" data-v-8f980eed></path><!--]--></g></svg></div><header class="site-header" data-v-6ca84f4f><div class="container site-header__inner" data-v-6ca84f4f><a href="/hk/" class="brand" data-v-6ca84f4f>杨青峰</a><nav class="nav" data-v-6ca84f4f><!--[--><a href="/hk/" class="nav__link" data-v-6ca84f4f>首頁</a><a href="/hk/articles/" class="nav__link" data-v-6ca84f4f>文章</a><!--]--><button class="icon-toggle" aria-label="主題：自動" title="主題：自動" data-v-6ca84f4f>◐</button><div class="lang" data-v-6ca84f4f data-v-5ac7428c><button class="lang__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="select language" data-v-5ac7428c><span data-v-5ac7428c>繁</span><svg class="lang__caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" data-v-5ac7428c><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-v-5ac7428c></path></svg></button><!----></div></nav></div></header><main class="page"><article class="container prose-wrap" data-v-c67f331b><a href="/hk/articles/" class="back" data-v-c67f331b>← 返回文章列表</a><header class="article-head" data-v-c67f331b><h1 class="article-title" data-v-c67f331b>我把一個 git 倉庫做成了「工作操作系統」——AI Coding 的兩層工作流</h1><div class="article-meta" data-v-c67f331b><time datetime="2026-06-13" data-v-c67f331b>2026-06-13</time><span class="dot" data-v-c67f331b>·</span><span data-v-c67f331b>6 分鐘閲讀</span><!--[--><span class="meta-tag" data-v-c67f331b>方法論</span><span class="meta-tag" data-v-c67f331b>AI</span><span class="meta-tag" data-v-c67f331b>工作流</span><!--]--></div></header><div class="prose" data-v-c67f331b><p>用 AI 寫代碼這件事，大多數人停在「把 AI 當一個更快的手」：想到什麼讓它寫什麼，寫完就算。我用了幾個月之後發現，真正決定產出質量的不是 AI 寫得多快，而是<strong>兩件 AI 自己解決不了的事</strong>——優先級誰來定，以及今天踩的坑明天還記不記得。</p>
+<p>於是我把整套工作流拆成了兩層：</p>
+<ul>
+<li><strong>底層</strong>是一個 git 倉庫，我把它當成「工作操作系統」——業務判斷、可複用工具、給 AI 的行為指令，全部同倉沉澱；</li>
+<li><strong>上層</strong>是一天之內的執行閉環——收集需求、AI 執行、commit 自動生成日報。</li>
+</ul>
+<p>底層管「判斷怎麼不跑偏、經驗怎麼沉澱」，上層管「一天之內怎麼把活幹完」。下面分別講。</p>
+<h1>一、底層：用一個 git 倉庫當「工作操作系統」</h1>
+<h2 id="%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%BD%8D" tabindex="-1"><a class="header-anchor" href="#%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%BD%8D"><span>核心定位</span></a></h2>
+<p><strong>一個 git 倉庫 = 業務知識庫 + 可複用工具 + AI 行為指令，三者同倉。</strong></p>
+<p>它不是代碼倉庫。裏面裝的是「決策素材 + 作戰結論 + 兵工廠」。讀者只有兩類：<strong>我自己</strong>（做決策）和 <strong>AI agent</strong>（繼續分析、幹活、收口）。正因為讀者裏有 AI，所以它的組織方式不能像普通筆記那樣隨手記——必須讓一個剛進來、沒有任何記憶的 agent，讀完就能接着幹。</p>
+<h2 id="1.-agent.md%EF%BC%9A%E7%BB%99-ai-%E5%AE%9A%E8%A7%92%E8%89%B2%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%AF%8F%E6%AC%A1%E9%87%8D%E6%96%B0%E8%B0%83%E6%95%99" tabindex="-1"><a class="header-anchor" href="#1.-agent.md%EF%BC%9A%E7%BB%99-ai-%E5%AE%9A%E8%A7%92%E8%89%B2%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%AF%8F%E6%AC%A1%E9%87%8D%E6%96%B0%E8%B0%83%E6%95%99"><span>1. <a href="http://AGENT.md">AGENT.md</a>：給 AI 定角色，而不是每次重新調教</span></a></h2>
+<p>倉庫根部放一份 AI 行為指令，任何 agent 進來先讀它。關鍵不是寫「你是一個助手」，而是把角色和禁區寫死：</p>
+<ul>
+<li><strong>角色 = 戰略參謀，不是文案工</strong>。職責按優先級排：守住主要矛盾 → 實事求是 → 對齊後落地 → 收口而非發散。</li>
+<li><strong>禁止項寫死</strong>：不許迎合我的錯誤判斷（命中老毛病要直接點破、並引對應的教訓編號）；不許用人月估工時（一律按 AI 編碼速度估）；不許開第二戰場（非主線先存檔）；敏感數據不進對外產物。</li>
+<li><strong>每份文檔結尾必須能回答</strong>：「這改變了哪個決策？下一個動作是什麼？」——回答不了，就是白寫。</li>
+</ul>
+<p>寫死禁止項的意義在於：AI 默認是迎合的，你不主動給它「反對你」的授權，它就會順着你犯錯。</p>
+<h2 id="2.-%E5%9B%9B%E5%8C%BA%E7%9B%AE%E5%BD%95%E6%B3%95%EF%BC%9A%E6%AF%8F%E4%B8%AA%E6%96%87%E4%BB%B6%E5%9B%9E%E7%AD%94%E4%B8%80%E4%B8%AA%E5%9B%BA%E5%AE%9A%E9%97%AE%E9%A2%98" tabindex="-1"><a class="header-anchor" href="#2.-%E5%9B%9B%E5%8C%BA%E7%9B%AE%E5%BD%95%E6%B3%95%EF%BC%9A%E6%AF%8F%E4%B8%AA%E6%96%87%E4%BB%B6%E5%9B%9E%E7%AD%94%E4%B8%80%E4%B8%AA%E5%9B%BA%E5%AE%9A%E9%97%AE%E9%A2%98"><span>2. 四區目錄法：每個文件回答一個固定問題</span></a></h2>
+<p>知識庫最容易爛的地方是「什麼都往一個文件夾丟」。我用四個分區，每個分區只回答一個問題：</p>
+<table>
+<thead>
+<tr>
+<th>分區</th>
+<th>回答的問題</th>
+<th>放什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main/</code></td>
+<td>現在做什麼</td>
+<td>行動總綱 + 主線收口，保持精簡</td>
+</tr>
+<tr>
+<td><code>main/現場/&lt;地點&gt;/</code></td>
+<td>一線發生了什麼</td>
+<td>按現場分目錄的走查記錄、作戰清單、會議紀要</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>有什麼可反覆用</td>
+<td>訪談腳本、調查提綱、SOP、彙報模板——不綁日期、跨場景複用</td>
+</tr>
+<tr>
+<td><code>any/</code></td>
+<td>為什麼這樣判斷</td>
+<td>階段性的產品/競品/戰略審計 + 已降級、不重倉的研究</td>
+</tr>
+</tbody>
+</table>
+<p>新建文件前先自問歸位判據：是某天的一線記錄 → 現場；是能反覆拿來用的傢伙什 → tools；是收口結論 → main；是論據或存檔 → any。</p>
+<p><strong>關鍵效果：行動層永遠精簡（main 只放「現在幹什麼」），論據可追溯（any 留着「為什麼這麼判斷」），工具越攢越多（tools 是複利）。</strong></p>
+<h2 id="3.-%E4%B8%89%E4%BB%BD%E5%9F%BA%E7%9F%B3%E6%96%87%E6%A1%A3%EF%BC%88%E4%BA%BA%E5%92%8C-ai-%E5%85%B1%E7%94%A8%E7%9A%84%E3%80%8C%E5%86%85%E6%A0%B8%E3%80%8D%EF%BC%89" tabindex="-1"><a class="header-anchor" href="#3.-%E4%B8%89%E4%BB%BD%E5%9F%BA%E7%9F%B3%E6%96%87%E6%A1%A3%EF%BC%88%E4%BA%BA%E5%92%8C-ai-%E5%85%B1%E7%94%A8%E7%9A%84%E3%80%8C%E5%86%85%E6%A0%B8%E3%80%8D%EF%BC%89"><span>3. 三份基石文檔（人和 AI 共用的「內核」）</span></a></h2>
+<ul>
+<li><strong><code>domain.md</code> 統一詞表</strong>：定義<strong>唯一標尺</strong>（例如「成功 = 拿下 N 個真付費客户」），任何動作上桌前先過一關「它直接推動這個標尺嗎」；明確區分主要矛盾 / 矛盾的主要方面 / 次要矛盾；寫清自己的角色邊界（哪些事我能拍板，哪些只能遞情報）。術語統一，不許同義詞漂移。</li>
+<li><strong><code>lessons.md</code> 教訓庫</strong>：編號 L1、L2……<strong>增量更新，不刪歷史</strong>。AI 在討論中主動對照，命中即點破並引編號。教訓不是日記，每條都是「已驗證的判斷」——比如「免費鋪量不產生付費（多地實證）」「用寫代碼逃避真正該做的事，是通病」「先驗判斷必須被一線數據核實，被推翻就改、並留修訂理由」。</li>
+<li><strong><code>conventions.md</code> 寫作約定</strong>：文件命名帶日期；文檔開頭用引用塊寫元信息；改結論必須留 v1→v2 修訂理由表，不許悄悄改；<strong>未核實的數字一律標 <code>[未核實]</code>，不得在結論裏當事實用</strong>。</li>
+</ul>
+<p><code>lessons.md</code> 是這套系統裏最值錢的一份——它讓「同一個坑不踩第二次」從一句口號變成機制：因為 AI 每次討論都對照它，我自己想重蹈覆轍都會被攔下。</p>
+<h2 id="4.-%E5%B7%A5%E5%85%B7%E5%B1%82%EF%BC%9A%E9%87%8D%E5%A4%8D%E5%8A%A8%E4%BD%9C%E5%85%A8%E9%83%A8-skill-%E5%8C%96-%2F-%E8%84%9A%E6%9C%AC%E5%8C%96" tabindex="-1"><a class="header-anchor" href="#4.-%E5%B7%A5%E5%85%B7%E5%B1%82%EF%BC%9A%E9%87%8D%E5%A4%8D%E5%8A%A8%E4%BD%9C%E5%85%A8%E9%83%A8-skill-%E5%8C%96-%2F-%E8%84%9A%E6%9C%AC%E5%8C%96"><span>4. 工具層：重複動作全部 skill 化 / 腳本化</span></a></h2>
+<p>任何做過兩次的動作，我都把它沉澱成腳本或 skill：</p>
+<ul>
+<li><strong>任務真相源同步</strong>：任務真相在團隊的在線表格裏，我寫了拉取腳本 + skill，一鍵拉最新、過濾出活躍任務——<strong>永遠不憑過期的本地快照排優先級</strong>。</li>
+<li><strong>現場工作流表格化</strong>：把一條真實的操作鏈整理成「步驟 / 入口 / 動作 / 風險分級 / 已知問題」表格，再從風險分級<strong>反推測試靶心</strong>——哪一步是機器在做、人是唯一防線，哪一步就最該補測試。</li>
+<li><strong>訪談 SOP</strong>：開場話術、問題挖掘提問法——把一線動作沉澱成可複製的腳本，不留在腦子裏。</li>
+</ul>
+<h2 id="5.-%E5%AE%89%E5%85%A8%E5%88%86%E5%B1%82" tabindex="-1"><a class="header-anchor" href="#5.-%E5%AE%89%E5%85%A8%E5%88%86%E5%B1%82"><span>5. 安全分層</span></a></h2>
+<p>公開博客可以講方法，但倉庫裏有真實業務判斷和客户信息，所以分層：</p>
+<ul>
+<li>敍事文檔（戰略、判斷、客户相關的 md）用 <strong>git-crypt 加密</strong>入庫，密鑰不進任何明文位置；曾經有明文的歷史直接重寫清除。</li>
+<li>運營數據、客户原始數據 <strong>gitignore，本地 only</strong>，要發出去隻手動發產物文件。</li>
+<li>秘密只進 <code>.env</code>（權限 600），引用只寫指針不寫值。</li>
+</ul>
+<h1>二、上層：日常 AI Coding 工作流</h1>
+<p>底層是慢變量，上層是每天都跑的快循環。</p>
+<h2 id="%F0%9F%93%A5-%E8%BE%93%E5%85%A5%EF%BC%9A%E4%BB%BB%E5%8A%A1%E6%94%B6%E9%9B%86" tabindex="-1"><a class="header-anchor" href="#%F0%9F%93%A5-%E8%BE%93%E5%85%A5%EF%BC%9A%E4%BB%BB%E5%8A%A1%E6%94%B6%E9%9B%86"><span>📥 輸入：任務收集</span></a></h2>
+<p>一個共享文檔，記錄所有需求和 Bug，團隊所有人都能提交。每天開工前，工作助手自動整理出<strong>今日優先級清單</strong>。</p>
+<h2 id="%E2%9A%A1-%E6%89%A7%E8%A1%8C%EF%BC%9Aai-coding" tabindex="-1"><a class="header-anchor" href="#%E2%9A%A1-%E6%89%A7%E8%A1%8C%EF%BC%9Aai-coding"><span>⚡ 執行：AI Coding</span></a></h2>
+<p>按優先級順序，逐條用 AI 輔助編碼完成。專注解決，不被隨機插進來的需求打斷。</p>
+<h2 id="%F0%9F%93%A4-%E8%BE%93%E5%87%BA%EF%BC%9A%E6%97%A5%E6%8A%A5-%26-%E5%A4%8D%E7%9B%98" tabindex="-1"><a class="header-anchor" href="#%F0%9F%93%A4-%E8%BE%93%E5%87%BA%EF%BC%9A%E6%97%A5%E6%8A%A5-%26-%E5%A4%8D%E7%9B%98"><span>📤 輸出：日報 &amp; 覆盤</span></a></h2>
+<p>下班前一鍵讀取當天的 commit，自動生成：</p>
+<ul>
+<li><strong>日報</strong>：今天做了什麼</li>
+<li><strong>點評</strong>：代碼質量 &amp; 改進建議</li>
+</ul>
+<h2 id="%F0%9F%94%84-%E6%A0%B8%E5%BF%83%E7%90%86%E5%BF%B5" tabindex="-1"><a class="header-anchor" href="#%F0%9F%94%84-%E6%A0%B8%E5%BF%83%E7%90%86%E5%BF%B5"><span>🔄 核心理念</span></a></h2>
+<blockquote>
+<p>人定優先級，AI 做執行，commit 生成文檔。
+把精力花在決策上，把重複勞動交給工具。</p>
+</blockquote>
+<h1>三、兩層怎麼咬合：一天的完整閉環</h1>
+<pre class="hljs"><code>共享任務表（真相源）
+   │ 同步腳本拉取 + 過濾活躍項        ← 底層工具層
+   ▼
+今日優先級清單（按唯一標尺排序）       ← domain.md 的尺
+   │ 逐條 AI Coding，不被打斷
+   ▼
+commit
+   │ 一鍵生成
+   ▼
+日報 + 代碼點評
+   │ 覆盤產出物分流沉澱：
+   ├─ 踩坑 / 已驗證判斷 → lessons.md（編號，增量）
+   └─ 可複用動作 → tools/ + skill
+</code></pre>
+<ul>
+<li>上層工作流是<strong>一天的循環</strong>：收集 → 優先級 → 執行 → 日報。</li>
+<li>底層倉庫是<strong>跨天的複利</strong>：標尺不漂移（domain）、坑不踩第二次（lessons）、重複動作越來越自動（tools/skills）、AI 第二天開局即繼承全部上下文（<a href="http://AGENT.md">AGENT.md</a>）。</li>
+</ul>
+<p>合成一句話：<strong>人定優先級，AI 做執行，commit 生成文檔，倉庫沉澱判斷。</strong></p>
+<p>這套東西的真正價值不在「讓 AI 寫得更快」——那是所有人都有的。它在於：當執行變得幾乎免費，<strong>判斷和沉澱就成了唯一的護城河</strong>。我把精力從「寫」搬到「定優先級 + 不重複犯錯」上，而這兩件事，恰好是 AI 替我做不了、卻又能被我用一個 git 倉庫牢牢攥住的。</p>
+</div><footer class="article-after" data-v-c67f331b><!----><section class="related" data-v-c67f331b><h2 class="related__title" data-v-c67f331b>延伸閲讀</h2><!--[--><a href="/hk/articles/nestwork-multi-agent-memory/" class="related__item" data-v-c67f331b>用 Git 給多個 AI Agent 同步一個會成長的大腦</a><a href="/hk/articles/why-harness-engineering/" class="related__item" data-v-c67f331b>我為什麼要做 Harness Engineering</a><a href="/hk/articles/ai-agent-tool-design-principles/" class="related__item" data-v-c67f331b>AI Agent 工具翻車 9 次之後：我總結的 11 條設計原則</a><a href="/hk/articles/frontend-to-harness-engineering/" class="related__item" data-v-c67f331b>從前端到 Harness Engineering：我給自己定的三年方向</a><!--]--></section></footer></article></main><footer class="site-footer" data-v-ed3d90c2><div class="container site-footer__inner" data-v-ed3d90c2><div class="site-footer__main" data-v-ed3d90c2><span class="muted" data-v-ed3d90c2>© 2026 杨青峰</span><span class="muted" data-v-ed3d90c2>部署節點 境外 · GitHub Pages</span></div><div class="site-footer__links" data-v-ed3d90c2><!--[--><a href="https://ownmem.ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="ownmem.ai" title="ownmem.ai" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/soullucklyman" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X（@soullucklyman）" title="X（@soullucklyman）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://x.com/ownmem_ai" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="X（@ownmem_ai）" title="X（@ownmem_ai）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.douyin.com/user/MS4wLjABAAAAgN47mHxUPo1Ei8yewFeDsIlRfpziIn4mQsaM3GL35v9INzx1pUsW9cEijH9CVZCS" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="抖音（歌賊王）" title="抖音（歌賊王）" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.xiaohongshu.com/user/profile/62383f5d0000000010007c5b" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="小紅書（歌賊王）" title="小紅書（歌賊王）" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://github.com/songth1ef" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="GitHub" title="GitHub" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://space.bilibili.com/299377734" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="嗶哩嗶哩" title="嗶哩嗶哩" data-v-ed3d90c2><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.conf1g.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="conf1g.com" title="conf1g.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><a href="https://www.udes1gn.com" target="_blank" rel="noopener noreferrer" class="site-footer__social" aria-label="udes1gn.com" title="udes1gn.com" data-v-ed3d90c2><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" data-v-ed3d90c2><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.46 1.077c.554 1.036 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.932c.67-.204 1.335-.82 1.887-1.855q.252-.498.46-1.077zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.382 4a8 8 0 0 0-.468-1.068C9.361 1.897 8.701 1.281 8.5 1.077V4z" fill="currentColor" data-v-ed3d90c2></path></svg></a><!--]--></div><div class="site-footer__compliance" data-v-ed3d90c2><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤ICP备2022075244号</a><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030602006933" target="_blank" rel="noopener noreferrer" data-v-ed3d90c2>粤公网安备 44030602006933号</a></div></div></footer><!--]--></div>
+  </body>
+</html>
